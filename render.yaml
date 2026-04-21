@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: comment-roast-master
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: OPENAI_BASE_URL
+        value: https://dashscope.aliyuncs.com/compatible-mode/v1
+      - key: OPENAI_MODEL
+        value: qwen-plus
+      - key: OPENAI_API_KEY
+        sync: false
