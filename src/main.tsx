@@ -70,11 +70,19 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: cleanText, direction, style, heat, context })
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload?.error?.message || "翻译失败");
+      const rawPayload = await response.text();
+      const payload = rawPayload ? JSON.parse(rawPayload) : {};
+      if (!response.ok) {
+        throw new Error(payload?.error?.message || `API 没有正常响应：${response.status}`);
+      }
       setResult(payload.result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "翻译失败");
+      const message = err instanceof Error ? err.message : "翻译失败";
+      setError(
+        message.includes("JSON")
+          ? "API 返回了 Not Found。请确认 Render 部署的是 Web Service，不是 Static Site。"
+          : message
+      );
     } finally {
       setLoading(false);
     }
